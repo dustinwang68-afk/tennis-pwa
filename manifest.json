@@ -1,0 +1,15 @@
+{
+  "name": "网球赛事工作台",
+  "short_name": "网球赛事",
+  "description": "录入球员、生成模拟签表、逐分模拟比赛并保存赛事历史与球员档案的网球赛事工作台",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#1d6fe0",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

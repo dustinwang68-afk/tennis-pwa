@@ -436,13 +436,13 @@ function finishGame(m,gw,wasTb,tbA,tbB){
      m.completed=true; m.winner = setsWon[0]>setsWon[1]?m.p1:m.p2;
      m.scoreStr = m.sets.map(se=>se.p1+'-'+se.p2+(se.tb?('('+se.tb+')'):'')).join(', ');
      m.log.push(`比赛结束！${pname(m.winner)} 获胜，大比分 ${setsWon[0]}-${setsWon[1]} (${m.scoreStr})`);
-     const st=m.stats; const pct=(a,b)=> b>0? ((a/b*100).toFixed(1)+'%') : '—';
+     const st=m.stats; const frac=(a,b)=> b>0? (a+'/'+b) : '—';
      m.summary = {
        pts:[st.ptsWon[0],st.ptsWon[1]],
-       srvRate:[pct(st.srvWon[0],st.srvPlayed[0]),pct(st.srvWon[1],st.srvPlayed[1])],
-       bpSaveRate:[pct(st.bpSavedPt[0],st.bpFacedPt[0]),pct(st.bpSavedPt[1],st.bpFacedPt[1])],
-       bpConvRate:[pct(st.bpConvPt[0],st.bpChancePt[0]),pct(st.bpConvPt[1],st.bpChancePt[1])],
-       bpGameRate:[pct(st.bpGameWin[0],st.bpGameChance[0]),pct(st.bpGameWin[1],st.bpGameChance[1])]
+       srvRate:[frac(st.srvWon[0],st.srvPlayed[0]),frac(st.srvWon[1],st.srvPlayed[1])],
+       bpSaveRate:[frac(st.bpSavedPt[0],st.bpFacedPt[0]),frac(st.bpSavedPt[1],st.bpFacedPt[1])],
+       bpConvRate:[frac(st.bpConvPt[0],st.bpChancePt[0]),frac(st.bpConvPt[1],st.bpChancePt[1])],
+       bpGameRate:[frac(st.bpGameWin[0],st.bpGameChance[0]),frac(st.bpGameWin[1],st.bpGameChance[1])]
      };
      S.records.push({round:S.currentRound+1, p1:pname(m.p1), p2:pname(m.p2), score:m.scoreStr, winner:pname(m.winner), summary:m.summary});
      const [r,i]=S.activeMatchId.split('_').map(Number);

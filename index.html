@@ -96,8 +96,10 @@ td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
 <div class="sets" id="setsLine"></div>
 <div class="bigscore" id="gameScore"></div>
 <div>
-<button onclick="playPoint()" id="nextBtn">下一分</button>
-<button class="sec" onclick="autoPlay()">自动模拟到结束</button>
+<button onclick="playPoint()" id="nextBtn">手动下一分</button>
+<button class="sec" onclick="autoPlay()" id="autoBtn">自动播放</button>
+<button class="sec" onclick="stopAuto()" id="stopBtn" disabled>暂停自动播放</button>
+<label style="display:inline-block;width:auto;margin-left:6px;vertical-align:middle">间隔(秒)<input id="autoSpeed" type="number" step="0.1" min="0.1" value="1.5" style="width:60px;display:inline-block;margin-left:4px"></label>
 </div>
 <div id="log"></div>
 <div id="matchSummary"></div>
@@ -138,6 +140,7 @@ td,th{border-bottom:1px solid var(--line);padding:4px;text-align:left}
 window.__TENNIS_SEED__ = JSON.parse(document.getElementById('seed-data').textContent);
 
 let S = {players:[], drawSize:0, bracket:[], currentRound:0, order:{}, scheduleConfirmed:false, activeMatchId:null, records:[]};
+let autoTimer=null;
 let playersCache=[];
 let tourCache=[];
 let curTour=null;
@@ -173,7 +176,7 @@ function save(){
 
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function resetAll(){ S = {players:[], drawSize:0, bracket:[], currentRound:0, order:{}, scheduleConfirmed:false, activeMatchId:null, records:[]}; renderAll(); save(); }
+function resetAll(){ stopAuto(); S = {players:[], drawSize:0, bracket:[], currentRound:0, order:{}, scheduleConfirmed:false, activeMatchId:null, records:[]}; renderAll(); save(); }
 
 function seedSlots(n){
  let seq=[1,2];
@@ -326,6 +329,7 @@ function renderQueue(){
 }
 
 function openMatch(r,i){
+ stopAuto();
  S.activeMatchId = r+'_'+i;
  renderAll();
 }
@@ -357,12 +361,15 @@ function renderMatch(){
    const logEl=document.getElementById('log');
    logEl.innerHTML = m.log.slice(-60).map(l=>`<div>${esc(l)}</div>`).join('');
    logEl.scrollTop = logEl.scrollHeight;
-   document.getElementById('nextBtn').disabled = m.completed;
+   document.getElementById('nextBtn').disabled = m.completed || !!autoTimer;
+   document.getElementById('autoBtn').disabled = m.completed || !!autoTimer;
+   document.getElementById('stopBtn').disabled = !autoTimer;
    document.getElementById('matchSummary').innerHTML = m.completed? statHtml({p1:pname(m.p1),p2:pname(m.p2),summary:m.summary}) : '';
  }
 }
 
 function beginMatch(){
+ stopAuto();
  const m = curMatch();
  m.p1Pct = parseFloat(document.getElementById('p1pct').value)||60;
  m.p2Pct = parseFloat(document.getElementById('p2pct').value)||60;
@@ -452,9 +459,22 @@ function finishGame(m,gw,wasTb,tbA,tbB){
  }
 }
 function autoPlay(){
- const m=curMatch(); if(!m) return;
- let guard=0;
- while(m && !m.completed && guard<4000){ playPoint(); guard++; if(!curMatch()) break; }
+ if(autoTimer) return;
+ const m=curMatch(); if(!m||m.completed) return;
+ const speedInput=document.getElementById('autoSpeed');
+ const speed = Math.max(0.1, parseFloat(speedInput&&speedInput.value)||1.5);
+ autoTimer = setInterval(()=>{
+   const cm=curMatch();
+   if(!cm || cm.completed){ stopAuto(); return; }
+   playPoint();
+   const after=curMatch();
+   if(!after || after.completed){ stopAuto(); }
+ }, speed*1000);
+ renderMatch();
+}
+function stopAuto(){
+ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
+ renderMatch();
 }
 
 function renderRecords(){

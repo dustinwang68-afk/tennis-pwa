@@ -530,8 +530,7 @@ function autoPlay(){
  renderMatch();
 }
 function stopAuto(){
- if(autoTimer){ clearInterval(autoTimer); autoTimer=null; }
- renderMatch();
+ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; renderMatch(); }
 }
 
 function renderRecords(){
